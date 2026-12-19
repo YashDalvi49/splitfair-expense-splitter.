@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Modal from './Modal.jsx';
 import { useToast } from './Toast.jsx';
 import { buildWhatsAppSummary, copyText, whatsappShareLink } from '../lib/whatsapp.js';
