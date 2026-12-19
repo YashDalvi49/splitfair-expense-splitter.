@@ -10,7 +10,7 @@ const dbPath = path.join(tmpDir, 'test.db');
 const app = createApp({ dbPath, seed: true });
 
 const server = await new Promise((resolve) => {
-  const s = app.listen(0, '127.0.0.1', () => resolve(s));
+  const s = app.listen(0, '0.0.0.0', () => resolve(s));
 });
 const base = `http://127.0.0.1:${server.address().port}`;
 
