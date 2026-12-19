@@ -200,13 +200,14 @@ test('full workflow: group, members, bills, exact balances, minimum settlements'
   assert.equal(coffee.totalCents, 14500);
   // conservation: net balances still sum to zero
   assert.equal(group.balances.reduce((a, b) => a + b.netCents, 0), 0);
-  // Meera now paid 145.00 and her share of the coffee is 33.34 + 15.00 = 48.34 (rounding applied)
+  // Largest-remainder tie-break gives the extra cent to the first consumer listed (Kabir),
+  // so Meera's coffee share is 33.33 + 15.00 = 48.33.
   const meeraShare = balanceOf(group, meera.id).shareCents;
-  assert.equal(meeraShare, 13000 + 3334 + 1500);
+  assert.equal(meeraShare, 13000 + 3333 + 1500);
   assert.equal(balanceOf(group, meera.id).paidCents, 14500);
   assert.equal(balanceOf(group, meera.id).netCents, 14500 - meeraShare);
 
-  // Kabir owes nothing any more? After coffee: Kabir share 13000 + 3333 + 1500 = 17833, paid 0 -> still owes
+  // After coffee: Kabir share 13000 + 3334 + 1500 = 17834, paid 0 -> still owes
   // Verify the plan settles every balance exactly
   const netBefore = new Map(group.balances.map((b) => [b.id, b.netCents]));
   for (const t of group.plan) {
@@ -310,7 +311,7 @@ test('demo account is seeded with realistic data and a ready settlement plan', a
   const c = makeClient();
   const login = await c('POST', '/api/auth/login', { email: 'demo@splitfair.app', password: 'demo1234' });
   assert.equal(login.status, 200);
-  assert.equal(login.data.user.name, 'Demo User');
+  assert.equal(login.data.user.name, 'Aarav Mehta');
 
   const list = await c('GET', '/api/groups');
   assert.ok(list.data.groups.length >= 2, 'demo has multiple groups');
