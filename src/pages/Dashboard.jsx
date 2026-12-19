@@ -11,8 +11,9 @@ import { allocateCents } from '../../server/lib/split.js';
 function GroupCard({ group }) {
   const cur = group.currency || '₹';
   const balance = group.yourBalanceCents;
-  const stacked = group.members.slice(0, 4);
-  const extra = group.members.length - stacked.length;
+  const names = group.memberNames || [];
+  const stacked = names.slice(0, 4);
+  const extra = names.length - stacked.length;
   return (
     <Link to={`/groups/${group.id}`} className="group-card">
       <div className="group-card-top">
@@ -26,8 +27,8 @@ function GroupCard({ group }) {
       </div>
       <div className="group-card-mid">
         <div className="avatar-stack" aria-label={`${group.memberCount} participants`}>
-          {stacked.map((m) => (
-            <Avatar key={m.id} name={m.name} memberId={m.id} size="sm" />
+          {stacked.map((name, i) => (
+            <Avatar key={`${name}-${i}`} name={name} memberId={i + 1} size="sm" />
           ))}
           {extra > 0 && <span className="avatar avatar-sm avatar-more">+{extra}</span>}
         </div>
@@ -47,7 +48,13 @@ function GroupCard({ group }) {
         {balance > 0 && <span className="pill pill-success">You get back {formatMoney(balance, cur)}</span>}
         {balance < 0 && <span className="pill pill-danger">You owe {formatMoney(-balance, cur)}</span>}
         {balance === 0 && <span className="pill pill-muted">You&apos;re settled up</span>}
-        {group.pendingTransferCount > 0 ? <span className="muted small">{group.pendingTransferCount} transfer{group.pendingTransferCount === 1 ? '' : 's'} left</span> : null}
+        {group.settlementCount > 0 ? (
+          <span className="muted small">
+            {group.settlementCount} transfer{group.settlementCount === 1 ? '' : 's'} left
+          </span>
+        ) : group.billCount > 0 ? (
+          <span className="muted small">All settled</span>
+        ) : null}
       </div>
     </Link>
   );
