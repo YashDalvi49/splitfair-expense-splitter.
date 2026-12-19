@@ -261,6 +261,7 @@ test('full workflow: group, members, bills, exact balances, minimum settlements'
   r = await c('DELETE', `/api/settlements/${transfer.id}`);
   assert.equal(r.status, 200);
   assert.equal(r.data.group.settlements.length, 0);
+  group = r.data.group; // refresh: the plan changed after deleting the partial settlement
 
   // Settle everything with the computed plan and confirm zero transfers remain
   for (const t of group.plan) {
