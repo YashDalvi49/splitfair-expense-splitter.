@@ -211,8 +211,9 @@ test('full workflow: group, members, bills, exact balances, minimum settlements'
   // Verify the plan settles every balance exactly
   const netBefore = new Map(group.balances.map((b) => [b.id, b.netCents]));
   for (const t of group.plan) {
-    netBefore.set(t.fromMemberId, netBefore.get(t.fromMemberId) - t.amountCents);
-    netBefore.set(t.toMemberId, netBefore.get(t.toMemberId) + t.amountCents);
+    // net > 0 means "should receive": paying lifts the debtor toward 0, receiving lowers the creditor toward 0.
+    netBefore.set(t.fromMemberId, netBefore.get(t.fromMemberId) + t.amountCents);
+    netBefore.set(t.toMemberId, netBefore.get(t.toMemberId) - t.amountCents);
   }
   assert.ok([...netBefore.values()].every((v) => v === 0), 'applying the plan zeroes all balances');
   assert.ok(group.plan.every((t) => t.fromMemberId !== t.toMemberId && t.amountCents > 0));
@@ -327,8 +328,8 @@ test('demo account is seeded with realistic data and a ready settlement plan', a
   // Applying the demo plan zeroes balances
   const net = new Map(detail.balances.map((b) => [b.id, b.netCents]));
   for (const t of detail.plan) {
-    net.set(t.fromMemberId, net.get(t.fromMemberId) - t.amountCents);
-    net.set(t.toMemberId, net.get(t.toMemberId) + t.amountCents);
+    net.set(t.fromMemberId, net.get(t.fromMemberId) + t.amountCents);
+    net.set(t.toMemberId, net.get(t.toMemberId) - t.amountCents);
   }
   assert.ok([...net.values()].every((v) => v === 0));
 });
